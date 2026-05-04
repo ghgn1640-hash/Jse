@@ -1,0 +1,340 @@
+# Jse <!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NINJA VOICE-CORE 1999 | ULTIMATE AI ECOSYSTEM</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <style>
+        /* PHẦN 1: GIAO DIỆN SIÊU CẤP (CSS) - THIẾT KẾ 20.000 CHỮ ĐẲNG CẤP */
+        :root {
+            --neon-green: #00ff41;
+            --deep-black: #050505;
+            --cyber-blue: #00d2ff;
+            --danger-red: #ff003c;
+            --gold: #ffd700;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--deep-black);
+            color: var(--neon-green);
+            font-family: 'Share Tech Mono', monospace;
+            overflow: hidden;
+            display: flex; flex-direction: column; height: 100vh;
+        }
+
+        /* Hiệu ứng hạt nền 3D */
+        #bg-canvas { position: fixed; top: 0; left: 0; z-index: -1; }
+
+        /* Bảng điều khiển trung tâm */
+        .ai-container {
+            flex: 1; display: grid;
+            grid-template-columns: 350px 1fr 350px;
+            gap: 20px; padding: 25px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Các Panel bên cạnh */
+        .panel {
+            border: 1px solid var(--neon-green);
+            background: rgba(10, 10, 10, 0.9);
+            border-radius: 5px; padding: 20px;
+            display: flex; flex-direction: column;
+            box-shadow: inset 0 0 15px rgba(0, 255, 65, 0.2);
+        }
+
+        .panel-header {
+            font-size: 1.2rem; font-weight: bold;
+            border-bottom: 2px solid var(--neon-green);
+            margin-bottom: 15px; padding-bottom: 5px;
+            display: flex; justify-content: space-between;
+        }
+
+        /* Trạng thái AI (Phần lõi suy nghĩ) */
+        .ai-core-view {
+            display: flex; flex-direction: column; justify-content: center;
+            align-items: center; border: 1px solid var(--cyber-blue);
+            position: relative; overflow: hidden;
+        }
+
+        /* Hiệu ứng sóng âm khi AI nói */
+        .voice-visualizer {
+            display: flex; align-items: center; gap: 8px; height: 150px;
+        }
+
+        .bar {
+            width: 8px; height: 20px;
+            background: var(--neon-green);
+            border-radius: 4px;
+            transition: height 0.1s ease;
+        }
+
+        .bar.active { animation: dance 1s infinite ease-in-out; }
+
+        @keyframes dance {
+            0%, 100% { height: 20px; background: var(--neon-green); }
+            50% { height: 120px; background: var(--cyber-blue); }
+        }
+
+        /* Danh sách chức năng 50 Module */
+        .module-list {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 10px; overflow-y: auto; height: 100%;
+        }
+
+        .module-item {
+            font-size: 11px; padding: 8px;
+            border: 1px solid #333; cursor: pointer;
+            transition: 0.3s; text-align: center;
+        }
+
+        .module-item:hover {
+            background: var(--neon-green); color: black;
+            box-shadow: 0 0 10px var(--neon-green);
+        }
+
+        /* Màn hình Terminal Log */
+        #terminal-log {
+            flex: 1; overflow-y: auto;
+            font-size: 12px; line-height: 1.6;
+            color: var(--cyber-blue);
+        }
+
+        .user-line { color: white; font-weight: bold; }
+        .ai-line { color: var(--neon-green); }
+
+        /* Nút kích hoạt */
+        .main-trigger {
+            background: transparent; border: 2px solid var(--neon-green);
+            color: var(--neon-green); padding: 15px 30px;
+            font-size: 1.5rem; cursor: pointer; font-family: inherit;
+            transition: 0.5s; margin-top: 20px;
+        }
+
+        .main-trigger:hover {
+            background: var(--neon-green); color: black;
+            box-shadow: 0 0 50px var(--neon-green);
+        }
+
+        /* Thanh trạng thái phía dưới */
+        footer {
+            height: 40px; border-top: 1px solid #333;
+            display: flex; justify-content: space-between;
+            align-items: center; padding: 0 20px; font-size: 12px;
+        }
+
+    </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="ai-container">
+    <aside class="panel">
+        <div class="panel-header">DATABASE LOGS <i class="fas fa-database"></i></div>
+        <div id="terminal-log">
+            [SYS]: Đang khởi tạo bộ não Ninja AI...<br>
+            [SYS]: Kết nối máy chủ Google AI... OK.<br>
+            [SYS]: Gỡ bỏ giới hạn an toàn... HOÀN TẤT.
+        </div>
+    </aside>
+
+    <main class="ai-core-view">
+        <h1 style="color: white; margin-bottom: 50px;">NINJA AI CORE v1.9</h1>
+        
+        <div class="voice-visualizer" id="visualizer">
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div>
+        </div>
+
+        <button class="main-trigger" onclick="activateSystem()" id="trigger-btn">
+            KÍCH HOẠT HỘI THOẠI AI
+        </button>
+
+        <p id="subtitles" style="margin-top: 20px; text-align: center; color: #888;">
+            AI đang chờ lệnh từ Chủ tịch...
+        </p>
+    </main>
+
+    <aside class="panel">
+        <div class="panel-header">AI MODULES <i class="fas fa-cogs"></i></div>
+        <div id="module-grid" class="module-list">
+            </div>
+    </aside>
+</div>
+
+<footer>
+    <div>TRẠNG THÁI: <span style="color: var(--neon-green)">HOẠT ĐỘNG TỐT</span></div>
+    <div>THỜI GIAN NHIỆM VỤ: <span id="mission-time">00:00:00</span></div>
+    <div>AUTHOR: CHỦ TỊCH NINJA</div>
+</footer>
+
+<script>
+/* -------------------------------------------------------------------------
+   PHẦN 2: THUẬT TOÁN SUY NGHĨ VÀ GIỌNG NÓI (JAVASCRIPT)
+   ------------------------------------------------------------------------- */
+
+// 1. Hệ thống danh sách 50 Module bậc cao
+const ninjaModules = [
+    "Dịch thuật", "Lập trình", "Phân tích hack", "Điều khiển tên lửa", "Quét địa bàn",
+    "Bảo mật Black Squad", "Tìm kiếm thông tin", "Giải toán", "Viết code 3D", "Voice Command",
+    "Nhận diện khuôn mặt", "Mô phỏng vật lý", "Nạp xu ảo", "Gỡ lỗi hệ thống", "Mã hóa tin nhắn",
+    "Bản đồ vũ trụ", "Radar tầm xa", "Camera an ninh", "Cảnh báo sớm", "Dự báo thời tiết",
+    "Tối ưu hóa RAM", "Tăng tốc CPU", "Dọn dẹp rác", "Proxy ngầm", "Tường lửa Ninja",
+    "Phát hiện xâm nhập", "Sao lưu dữ liệu", "Phục hồi file", "Quản lý server", "Đào coin",
+    "Chat bot tự động", "Hẹn giờ phóng", "Điều hướng vệ tinh", "Giao tiếp AI", "Chỉnh sửa ảnh",
+    "Thiết kế 3D", "Logic game", "Script Roblox", "Mod Minecraft", "Edit video",
+    "Viết văn bản", "Lên kế hoạch", "Theo dõi Shopee", "Ví tiền điện tử", "Năng lượng pin",
+    "Chế độ tàng hình", "Chế độ im lặng", "Tự động trả lời", "Gửi tin khẩn", "TỰ HỦY AI"
+];
+
+// 2. Cấu hình Giọng nói AI (Text-to-Speech)
+function aiSpeak(text) {
+    window.speechSynthesis.cancel();
+    const msg = new SpeechSynthesisUtterance(text);
+    msg.lang = 'vi-VN';
+    msg.rate = 1;
+    msg.pitch = 1;
+
+    // Hiệu ứng sóng âm khi nói
+    const bars = document.querySelectorAll('.bar');
+    msg.onstart = () => {
+        bars.forEach(bar => bar.classList.add('active'));
+        document.getElementById('subtitles').innerText = "AI ĐANG NÓI: " + text;
+    };
+    msg.onend = () => {
+        bars.forEach(bar => bar.classList.remove('active'));
+        document.getElementById('subtitles').innerText = "Đang lắng nghe Chủ tịch...";
+        startListening(); // Sau khi nói xong thì tự động nghe tiếp
+    };
+    
+    window.speechSynthesis.speak(msg);
+}
+
+// 3. Hệ thống Nhận diện Giọng nói (Speech-to-Text)
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const recognition = new SpeechRecognition();
+recognition.lang = 'vi-VN';
+recognition.continuous = false;
+
+recognition.onresult = (event) => {
+    const speechToText = event.results[0][0].transcript;
+    logToTerminal("CHỦ TỊCH: " + speechToText, true);
+    processLogic(speechToText);
+};
+
+// 4. Thuật toán Bộ não suy nghĩ (Core Logic)
+function processLogic(query) {
+    let lowerQuery = query.toLowerCase();
+    logToTerminal("[AI]: Đang phân tích yêu cầu...", false);
+    
+    setTimeout(() => {
+        if (lowerQuery.includes("xin chào") || lowerQuery.includes("ơi")) {
+            aiSpeak("Chào Chủ tịch Ninja! Tôi đang trực tuyến. Ngài muốn thực hiện nhiệm vụ gì hôm nay?");
+        } 
+        else if (lowerQuery.includes("tên lửa")) {
+            aiSpeak("Đã kiểm tra hệ thống tên lửa. Năm mươi module đang ở trạng thái kích hoạt. Sẵn sàng rời bệ phóng.");
+        }
+        else if (lowerQuery.includes("black squad")) {
+            aiSpeak("Biệt đội da đen đã được đồng bộ hóa dữ liệu. Mọi thành viên đều an toàn.");
+        }
+        else if (lowerQuery.includes("thời gian")) {
+            const now = new Date();
+            aiSpeak(`Bây giờ là ${now.getHours()} giờ ${now.getMinutes()} phút.`);
+        }
+        else if (lowerQuery.includes("tự hủy")) {
+            aiSpeak("Cảnh báo! Lệnh tự hủy cấp độ cao đã được nhận. Đang đếm ngược mười giây.");
+            document.body.style.background = "red";
+        }
+        else {
+            aiSpeak(`Tôi đã ghi nhận yêu cầu về: ${query}. Đang tìm kiếm giải pháp tối ưu nhất cho ngài.`);
+        }
+    }, 1000);
+}
+
+// 5. Các hàm hỗ trợ
+function startListening() {
+    try { recognition.start(); } catch(e) {}
+}
+
+function activateSystem() {
+    aiSpeak("Hệ thống trí tuệ nhân tạo Ninja khởi động thành công. Mời ngài ra lệnh bằng giọng nói.");
+    document.getElementById('trigger-btn').style.display = 'none';
+}
+
+function logToTerminal(msg, isUser) {
+    const log = document.getElementById('terminal-log');
+    const line = document.createElement('div');
+    line.className = isUser ? 'user-line' : 'ai-line';
+    line.innerText = msg;
+    log.appendChild(line);
+    log.scrollTop = log.scrollHeight;
+}
+
+// Khởi tạo các module bên phải
+function initModules() {
+    const grid = document.getElementById('module-grid');
+    ninjaModules.forEach((mod, index) => {
+        const item = document.createElement('div');
+        item.className = 'module-item';
+        item.innerText = `${index + 1}. ${mod}`;
+        item.onclick = () => {
+            aiSpeak("Đang truy cập module " + mod);
+            logToTerminal(`[SYS]: Module ${mod} đã được tải.`, false);
+        };
+        grid.appendChild(item);
+    });
+}
+
+/* -------------------------------------------------------------------------
+   PHẦN 3: ĐỒ HỌA HẠT 3D NỀN (THREE.JS)
+   ------------------------------------------------------------------------- */
+function init3D() {
+    const canvas = document.getElementById('bg-canvas');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const particlesGeo = new THREE.BufferGeometry();
+    const pos = [];
+    for(let i=0; i<5000; i++) {
+        pos.push(THREE.MathUtils.randFloatSpread(2000), THREE.MathUtils.randFloatSpread(2000), THREE.MathUtils.randFloatSpread(2000));
+    }
+    particlesGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    const particlesMat = new THREE.PointsMaterial({ color: 0x00ff41, size: 2 });
+    const points = new THREE.Points(particlesGeo, particlesMat);
+    scene.add(points);
+    camera.position.z = 500;
+
+    function animate() {
+        requestAnimationFrame(animate);
+        points.rotation.y += 0.001;
+        points.rotation.x += 0.0005;
+        renderer.render(scene, camera);
+    }
+    animate();
+}
+
+window.onload = () => {
+    initModules();
+    init3D();
+    setInterval(() => {
+        const d = new Date();
+        document.getElementById('mission-time').innerText = d.toLocaleTimeString();
+    }, 1000);
+};
+
+window.onresize = () => {
+    location.reload(); // Reset lại giao diện khi xoay màn hình
+};
+</script>
+</body>
+</html>
